@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Feliz Cumpleaños Andrea</title>
+  <style>
+    :root{
+      --accent: #ffd166;
+      --accent2: #ff6b6b;
+      --glass: rgba(255,255,255,0.06);
+      --font: 'Poppins', system-ui, Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0}
+
+    /* Fondo espacial */
+    body{
+      font-family:var(--font);
+      color:#fff;
+      overflow:hidden;
+      background: radial-gradient(ellipse at center, #07203c 0%, #02111a 40%, #000008 100%);
+    }
+    .bg-image{
+      position:fixed;inset:0;
+      background-image:url('fondo.jpg');
+      background-size:cover;
+      background-position:center;
+      z-index:0;
+      filter:contrast(1.05) saturate(1.05);
+    }
+
+    .space-overlay{
+      position:fixed;inset:0;z-index:0;pointer-events:none;
+      background: radial-gradient(ellipse at 20% 10%, rgba(48,115,206,0.18), transparent 15%), 
+                  radial-gradient(ellipse at 80% 80%, rgba(133,62,152,0.18), transparent 18%);
+      mix-blend-mode:screen;
+    }
+
+    /* Estrellas animadas */
+    .stars,.stars2,.stars3{
+      position:fixed;inset:0;z-index:0;pointer-events:none;
+    }
+    .stars::after,.stars2::after,.stars3::after{
+      content:'';position:absolute;inset:0;
+      background-image:radial-gradient(white 0.6px, transparent 0.6px);
+      opacity:0.6;background-size:3px 3px;
+    }
+    .stars{animation: drift 60s linear infinite}
+    .stars2::after{opacity:0.35;background-size:6px 6px;animation: drift 120s linear infinite}
+    .stars3::after{opacity:0.18;background-size:10px 10px;animation: drift 220s linear infinite}
+
+    @keyframes drift{from{transform:translateY(0)} to{transform:translateY(-1000px)}}
+
+    /* Canvas de fuegos artificiales */
+    #fireworks{
+      position:fixed;inset:0;z-index:4;pointer-events:none;
+    }
+
+    /* Contenedor central */
+    .container{
+      position:relative;z-index:5;
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:20px;
+    }
+
+    /* Forma de corazón gigante */
+    .scene{
+      width:100%;
+      max-width:980px;
+      padding:50px;
+      backdrop-filter:blur(6px);
+      border:1px solid rgba(255,255,255,0.03);
+      clip-path: path('M 300 30 C 200 -40 0 40 0 200 C 0 340 220 460 300 520 C 380 460 600 340 600 200 C 600 40 400 -40 300 30 Z');
+      background:rgba(255,255,255,0.06);
+    }
+
+    /* Título animado */
+    .title{
+      font-size:64px;
+      font-weight:800;
+      text-align:center;
+      opacity:0;
+      transform:translateX(-140%) rotate(-12deg);
+      animation: arrive 1.6s cubic-bezier(.2,.9,.2,1) forwards;
+    }
+
+    @keyframes arrive{
+      0%{opacity:0;transform:translateX(-140%) rotate(-30deg) scale(0.8)}
+      60%{opacity:1;transform:translateX(10%) rotate(6deg) scale(1.04)}
+      100%{opacity:1;transform:translateX(0) rotate(0) scale(1)}
+    }
+
+    .subtitle{
+      font-size:18px;
+      margin-top:12px;
+      text-align:center;
+    }
+
+    /* Corazones flotantes */
+    .heart{
+      position:absolute;
+      font-size:20px;
+      opacity:0.95;
+      pointer-events:none;
+    }
+
+    /* Botones música */
+    .controls{
+      display:flex;gap:12px;justify-content:center;margin-top:18px
+    }
+    .btn{
+      background:linear-gradient(90deg,var(--accent),var(--accent2));
+      border:none;padding:10px 18px;border-radius:999px;
+      color:#111;font-weight:700;cursor:pointer;
+      box-shadow:0 6px 20px rgba(0,0,0,0.35)
+    }
+
+    /* Modal virus */
+    .modal{
+      position:fixed;inset:0;background:#000;
+      display:flex;align-items:center;justify-content:center;
+      z-index:50;
+    }
+    .modal-card{
+      background:#0c0c0c;
+      padding:20px;border-radius:12px;
+      border:2px solid red;
+      width:90%;max-width:500px;
+      text-align:left;
+    }
+    .modal h2{color:#ff7777;margin:0 0 8px}
+    .modal p{color:white;margin:0 0 18px}
+
+    .actions{
+      display:flex;gap:12px;justify-content:flex-end;
+    }
+    .danger{
+      background:#ff3b3b;color:#fff;padding:10px 14px;border:none;border-radius:8px;font-weight:700;cursor:pointer;
+    }
+    .safe{
+      background:#2ecc71;color:#052;padding:10px 14px;border:none;border-radius:8px;font-weight:700;cursor:pointer;
+    }
+
+    /* Árbol */
+    #tree{
+      position:fixed;
+      right:20px;
+      bottom:0;
+      width:230px;
+      z-index:4;
+      pointer-events:none;
+    }
+
+    /* Hojas */
+    .leaf{
+      position:fixed;
+      width:28px;
+      opacity:0.9;
+      pointer-events:none;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Fondo -->
+  <div class="bg-image"></div>
+  <div class="space-overlay"></div>
+  <div class="stars"></div>
+  <div class="stars2"></div>
+  <div class="stars3"></div>
+
+  <!-- Fuegos artificiales -->
+  <canvas id="fireworks"></canvas>
+
+  <!-- Contenido -->
+  <div class="container">
+    <div class="scene">
+      <h1 class="title" id="title">🎉 Feliz Cumpleaños Andrea 🎉</h1>
+      <p class="subtitle">Que tu día brille tanto como las estrellas ✨</p>
+
+      <div class="controls">
+        <button id="playMusic" class="btn">Reproducir canción</button>
+        <button id="stopMusic" class="btn" style="display:none">Detener</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal virus -->
+  <div id="modal" class="modal">
+    <div class="modal-card">
+      <h2>⚠️ ALERTA: Amenaza detectada</h2>
+      <p>Se ha detectado un archivo sospechoso en el sistema. ¿Deseas intentar eliminarlo?</p>
+
+      <div class="actions">
+        <button class="danger" id="btnIgnore">Ignorar</button>
+        <button class="safe" id="btnAccept">Aceptar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Música -->
+  <audio id="audio" loop>
+    <source src="cumple.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- Árbol -->
+  <img id="tree" src="https://png.pngtree.com/png-vector/20240205/ourmid/pngtree-peach-blossom-tree-png-image_11547482.png">
+
+<script>
+/* CORAZONES */
+function createHeart(){
+  const heart = document.createElement('div');
+  heart.className='heart';
+  heart.innerHTML='💙';
+  heart.style.left = Math.random()*90+'%';
+  heart.style.bottom='-40px';
+  heart.style.fontSize = (12+Math.random()*28)+'px';
+  document.body.appendChild(heart);
+
+  const duration = 4000+Math.random()*4000;
+  heart.animate([
+    {transform:'translateY(0) scale(0.8)',opacity:0.9},
+    {transform:`translateY(-${600+Math.random()*500}px) scale(1.2)`,opacity:0}
+  ],{duration:duration,easing:'cubic-bezier(.2,.9,.2,1)'});
+
+  setTimeout(()=>heart.remove(),duration+50);
+}
+
+/* HOJAS */
+function dropLeaf(){
+  const leaf=document.createElement('img');
+  leaf.src='https://png.pngtree.com/png-vector/20240206/ourmid/pngtree-pink-cherry-blossom-petals-png-image_11556720.png';
+  leaf.className='leaf';
+  leaf.style.left = (window.innerWidth-260+Math.random()*200)+'px';
+  leaf.style.top='-40px';
+  document.body.appendChild(leaf);
+
+  const duration=8000+Math.random()*4000;
+  leaf.animate([
+    {transform:'translateY(0)',opacity:1},
+    {transform:`translateY(${window.innerHeight+200}px) rotate(${Math.random()*180}deg)`,opacity:0.3}
+  ],{duration:duration,easing:'linear'});
+
+  setTimeout(()=>leaf.remove(),duration+50);
+}
+
+/* MODAL */
+const modal=document.getElementById('modal');
+const btnA=document.getElementById('btnAccept');
+const btnI=document.getElementById('btnIgnore');
+const title=document.getElementById('title');
+const audio=document.getElementById('audio');
+const playBtn=document.getElementById('playMusic');
+const stopBtn=document.getElementById('stopMusic');
+
+btnA.onclick = btnI.onclick = function(){
+  modal.style.display='none';
+  startScene();
+};
+
+/* INICIO DE ANIMACIONES */
+function startScene(){
+  setInterval(createHeart,420);
+  setInterval(dropLeaf,600);
+  launchFireworks();
+}
+
+/* MÚSICA */
+playBtn.onclick = ()=>{
+  audio.play();
+  playBtn.style.display='none';
+  stopBtn.style.display='inline-block';
+};
+stopBtn.onclick = ()=>{
+  audio.pause();
+  audio.currentTime=0;
+  stopBtn.style.display='none';
+  playBtn.style.display='inline-block';
+};
+
+/* FUEGOS ARTIFICIALES */
+const canvas=document.getElementById('fireworks');
+const ctx=canvas.getContext('2d');
+let W=canvas.width=innerWidth;
+let H=canvas.height=innerHeight;
+onresize=()=>{W=canvas.width=innerWidth;H=canvas.height=innerHeight};
+
+class Particle{
+  constructor(x,y,color){
+    this.x=x;this.y=y;
+    this.vx=(Math.random()-0.5)*6;
+    this.vy=(Math.random()-0.8)*6;
+    this.alpha=1;
+    this.decay=0.01+Math.random()*0.02;
+    this.color=color;
+    this.size=2+Math.random()*3;
+  }
+  update(){
+    this.x+=this.vx;
+    this.y+=this.vy;
+    this.vy+=0.03;
+    this.alpha-=this.decay;
+  }
+  draw(){
+    ctx.globalAlpha=this.alpha;
+    ctx.fillStyle=this.color;
+    ctx.beginPath();
+    ctx.arc(this.x,this.y,this.size,0,Math.PI*2);
+    ctx.fill();
+    ctx.globalAlpha=1;
+  }
+}
+const colors=['#ffd166','#ff6b6b','#8ecae6','#bde0fe','#cdb4db','#90f7ec'];
+let particles=[];
+function explode(x,y){
+  const c=colors[Math.floor(Math.random()*colors.length)];
+  for(let i=0;i<40;i++)particles.push(new Particle(x,y,c));
+}
+function launchFireworks(){
+  setInterval(()=>{
+    explode(Math.random()*W,Math.random()*H);
+  },800);
+  animate();
+}
+
+function animate(){
+  ctx.clearRect(0,0,W,H);
+  for(let i=particles.length-1;i>=0;i--){
+    const p=particles[i];
+    p.update();p.draw();
+    if(p.alpha<=0.02)particles.splice(i,1);
+  }
+  requestAnimationFrame(animate);
+}
+</script>
+
+</body>
+</html>
